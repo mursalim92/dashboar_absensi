@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPP Sungai Dua — HR Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --bg-hover: #283548;
+  --border-color: rgba(148,163,184,0.12);
+  --border-active: rgba(148,163,184,0.25);
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow-sm: 0 1px 8px rgba(0,0,0,0.2);
+  --emerald: #10b981;
+  --cyan: #06b6d4;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --violet: #8b5cf6;
+  --orange: #f97316;
+  --teal: #14b8a6;
+  --header-h: 56px;
+  --tab-h: 44px;
+}
+[data-theme="light"] {
+  --bg-primary: #f1f5f9;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e2e8f0;
+  --bg-hover: #f8fafc;
+  --border-color: rgba(148,163,184,0.25);
+  --border-active: rgba(148,163,184,0.4);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-sm: 0 1px 8px rgba(0,0,0,0.05);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--bg-tertiary); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--text-muted); }
+
+/* HEADER */
+.header {
+  position:sticky; top:0; z-index:1000;
+  height:var(--header-h);
+  background:var(--bg-secondary);
+  border-bottom:1px solid var(--border-color);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 20px;
+  flex-shrink:0;
+}
+.header-left { display:flex; align-items:center; gap:10px; }
+.header-left .icon-circle {
+  width:32px; height:32px; border-radius:8px;
+  background:linear-gradient(135deg,var(--emerald),var(--cyan));
+  display:flex; align-items:center; justify-content:center;
+}
+.header-left .icon-circle .material-icons-round { font-size:18px; color:#fff; }
+.header-left h1 { font-size:15px; font-weight:700; color:#fff; line-height:1.2; }
+[data-theme="light"] .header-left h1 { color:var(--text-primary); }
+.header-left p { font-size:11px; color:var(--text-muted); line-height:1; }
+.header-right { display:flex; align-items:center; gap:12px; }
+.header-right .updated { font-size:11px; color:var(--text-muted); }
+.header-right button {
+  background:var(--bg-tertiary); border:1px solid var(--border-color);
+  color:var(--text-secondary); border-radius:8px; width:32px; height:32px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:all .2s;
+}
+.header-right button:hover { background:var(--bg-hover); color:var(--text-primary); }
+.header-accent {
+  height:2px; flex-shrink:0;
+  background:linear-gradient(90deg,var(--emerald),var(--cyan),var(--violet));
+}
+
+/* TABS */
+.tab-bar {
+  position:sticky; top:var(--header-h); z-index:999;
+  height:var(--tab-h);
+  background:var(--bg-secondary);
+  border-bottom:1px solid var(--border-color);
+  display:flex; align-items:center; justify-content:center;
+  padding:0 12px; gap:4px;
+  overflow-x:auto; flex-shrink:0;
+}
+.tab-bar::-webkit-scrollbar { height:0; }
+.tab-btn {
+  position:relative; z-index:1;
+  padding:6px 16px; border-radius:8px; border:none;
+  background:transparent; color:var(--text-secondary);
+  font-size:13px; font-weight:500; cursor:pointer;
+  white-space:nowrap; transition:color .25s; font-family:inherit;
+  display:flex; align-items:center; gap:6px;
+}
+.tab-btn:hover { color:var(--text-primary); }
+.tab-btn.active { color:#fff; }
+[data-theme="light"] .tab-btn.active { color:#fff; }
+.tab-btn .material-icons-round { font-size:16px; }
+/* sliding pill indicator (mengikuti tab aktif) */
+.tab-indicator {
+  position:absolute; top:0; left:0; width:0; height:0; z-index:0;
+  border-radius:8px;
+  background:linear-gradient(135deg,#10b981,#06b6d4);
+  box-shadow:0 6px 20px -3px rgba(16,185,129,.6), 0 0 0 1px rgba(16,185,129,.4), inset 0 1px 0 rgba(255,255,255,.3);
+  pointer-events:none;
+  transition:transform .34s cubic-bezier(.34,1.3,.5,1), width .3s ease, height .3s ease;
+}
+
+/* MAIN */
+.main { flex:1; padding:20px; max-width:1400px; margin:0 auto; width:100%; }
+.tab-content { display:none; animation:fadeIn .35s ease; }
+.tab-content.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* CARDS */
+.card {
+  background:var(--bg-secondary); border:1px solid var(--border-color);
+  border-radius:12px; padding:20px; box-shadow:var(--shadow-sm);
+  transition:all .25s;
+}
+.card:hover { border-color:var(--border-active); }
+.card-title {
+  font-size:13px; font-weight:600; color:var(--text-secondary);
+  text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px;
+  display:flex; align-items:center; gap:6px;
+}
+.card-title .material-icons-round { font-size:16px; }
+
+/* GRID */
+.grid-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:16px; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.grid-2 { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+.grid-2-eq { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.grid-2x3 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:1024px) {
+  .grid-6 { grid-template-columns:repeat(3,1fr); }
+  .grid-3 { grid-template-columns:1fr 1fr; }
+  .grid-2,.grid-2-eq,.grid-2x3 { grid-template-columns:1fr; }
+}
+@media(max-width:640px) {
+  .grid-6 { grid-template-columns:1fr 1fr; }
+  .grid-3 { grid-template-columns:1fr; }
+  .main { padding:12px; }
+}
+
+/* KPI CARD */
+.kpi-card {
+  background:var(--bg-secondary); border:1px solid var(--border-color);
+  border-radius:12px; padding:16px; position:relative; overflow:hidden;
+  border-left:4px solid var(--emerald);
+  transition:all .25s; min-width:0;
+}
+.kpi-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+.kpi-card .kpi-icon {
+  width:36px; height:36px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:10px;
+}
+.kpi-card .kpi-icon .material-icons-round { font-size:20px; color:#fff; }
+.kpi-card .kpi-label {
+  font-size:11px; font-weight:600; text-transform:uppercase;
+  color:var(--text-muted); letter-spacing:.5px; margin-bottom:4px;
+}
+.kpi-card .kpi-value { font-size:28px; font-weight:800; color:#fff; line-height:1.1; }
+[data-theme="light"] .kpi-card .kpi-value { color:var(--text-primary); }
+.kpi-card .kpi-desc { font-size:11px; color:var(--text-secondary); margin-top:4px; }
+.kpi-card.kpi-green { border-left-color:var(--emerald); }
+.kpi-card.kpi-green .kpi-icon { background:linear-gradient(135deg,var(--emerald),#059669); }
+.kpi-card.kpi-cyan { border-left-color:var(--cyan); }
+.kpi-card.kpi-cyan .kpi-icon { background:linear-gradient(135deg,var(--cyan),#0891b2); }
+.kpi-card.kpi-amber { border-left-color:var(--amber); }
+.kpi-card.kpi-amber .kpi-icon { background:linear-gradient(135deg,var(--amber),#d97706); }
+.kpi-card.kpi-violet { border-left-color:var(--violet); }
+.kpi-card.kpi-violet .kpi-icon { background:linear-gradient(135deg,var(--violet),#7c3aed); }
+.kpi-card.kpi-rose { border-left-color:var(--rose); }
+.kpi-card.kpi-rose .kpi-icon { background:linear-gradient(135deg,var(--rose),#e11d48); }
+.kpi-card.kpi-teal { border-left-color:var(--teal); }
+.kpi-card.kpi-teal .kpi-icon { background:linear-gradient(135deg,var(--teal),#0d9488); }
+
+/* ALERT CARDS */
+.alert-card {
+  padding:10px 14px; border-radius:8px; margin-bottom:8px;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:12px; border-left:3px solid;
+}
+.alert-card.alert-expired { background:rgba(239,68,68,.12); border-color:var(--rose); }
+.alert-card.alert-critical { background:rgba(249,115,22,.12); border-color:var(--orange); }
+.alert-card.alert-warning { background:rgba(245,158,11,.12); border-color:var(--amber); }
+.alert-card.alert-info { background:rgba(6,182,212,.12); border-color:var(--cyan); }
+.alert-card .alert-name { font-weight:600; color:var(--text-primary); }
+.alert-card .alert-meta { color:var(--text-secondary); }
+.alert-badge {
+  font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px;
+  text-transform:uppercase; letter-spacing:.5px;
+}
+.alert-badge.expired { background:var(--rose); color:#fff; }
+.alert-badge.critical { background:var(--orange); color:#fff; }
+.alert-badge.warning { background:var(--amber); color:#000; }
+.alert-badge.info { background:var(--cyan); color:#fff; }
+
+/* CONTRACT ALERT KPI */
+.contract-kpi {
+  background:var(--bg-secondary); border:1px solid var(--border-color);
+  border-radius:12px; padding:16px; text-align:center; position:relative; overflow:hidden;
+}
+.contract-kpi.ckpi-red { border-top:3px solid var(--rose); }
+.contract-kpi.ckpi-orange { border-top:3px solid var(--orange); }
+.contract-kpi.ckpi-yellow { border-top:3px solid var(--amber); }
+.contract-kpi.ckpi-blue { border-top:3px solid var(--cyan); }
+.contract-kpi .ckpi-value { font-size:32px; font-weight:800; line-height:1.2; }
+.contract-kpi .ckpi-label { font-size:12px; color:var(--text-secondary); font-weight:500; margin-top:4px; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+.pulse { animation:pulse 2s infinite; }
+
+/* TABLE */
+.data-table-wrap { overflow-x:auto; border-radius:10px; border:1px solid var(--border-color); }
+.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+.data-table th {
+  background:var(--bg-tertiary); color:var(--text-secondary);
+  padding:10px 12px; text-align:left; font-weight:600;
+  text-transform:uppercase; letter-spacing:.3px; font-size:11px;
+  position:sticky; top:0; z-index:1; white-space:nowrap;
+}
+.data-table td {
+  padding:10px 12px; border-top:1px solid var(--border-color);
+  color:var(--text-primary); white-space:nowrap;
+}
+.data-table tbody tr { transition:background .15s; cursor:pointer; }
+.data-table tbody tr:hover { background:var(--bg-hover); }
+.data-table tbody tr:nth-child(even) { background:rgba(51,65,85,.15); }
+[data-theme="light"] .data-table tbody tr:nth-child(even) { background:rgba(241,245,249,.5); }
+.data-table tbody tr:nth-child(even):hover { background:var(--bg-hover); }
+.data-table .row-red { background:rgba(239,68,68,.06) !important; }
+.data-table .row-orange { background:rgba(249,115,22,.06) !important; }
+
+/* BADGES */
+.badge {
+  display:inline-block; padding:2px 8px; border-radius:4px;
+  font-size:11px; font-weight:600; white-space:nowrap;
+}
+.badge-green { background:rgba(16,185,129,.15); color:var(--emerald); }
+.badge-amber { background:rgba(245,158,11,.15); color:var(--amber); }
+.badge-violet { background:rgba(139,92,246,.15); color:var(--violet); }
+.badge-red { background:rgba(244,63,94,.15); color:var(--rose); }
+.badge-cyan { background:rgba(6,182,212,.15); color:var(--cyan); }
+.badge-rose { background:rgba(244,63,94,.15); color:var(--rose); }
+.badge-teal { background:rgba(20,184,166,.15); color:var(--teal); }
+
+/* FILTER BAR */
+.filter-bar {
+  display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; align-items:center;
+}
+.filter-bar input, .filter-bar select {
+  background:var(--bg-secondary); border:1px solid var(--border-color);
+  color:var(--text-primary); border-radius:8px; padding:8px 12px;
+  font-size:13px; font-family:inherit; outline:none; transition:border .2s;
+}
+.filter-bar input:focus, .filter-bar select:focus { border-color:var(--emerald); }
+.filter-bar input { flex:1; min-width:200px; }
+.filter-bar select { min-width:130px; }
+.filter-count { font-size:12px; color:var(--text-muted); width:100%; }
+
+/* PAGINATION */
+.pagination {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 0; font-size:12px; color:var(--text-secondary);
+}
+.pagination button {
+  background:var(--bg-secondary); border:1px solid var(--border-color);
+  color:var(--text-primary); padding:6px 14px; border-radius:6px;
+  cursor:pointer; font-size:12px; font-family:inherit; transition:all .2s;
+}
+.pagination button:hover:not(:disabled) { background:var(--bg-tertiary); }
+.pagination button:disabled { opacity:.4; cursor:not-allowed; }
+
+/* MODAL */
+.modal-overlay {
+  position:fixed; inset:0; z-index:2000;
+  background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
+  display:none; align-items:center; justify-content:center;
+  padding:20px; animation:fadeIn .25s ease;
+}
+.modal-overlay.open { display:flex; }
+.modal-card {
+  background:var(--bg-secondary); border:1px solid var(--border-color);
+  border-radius:16px; max-width:640px; width:100%; max-height:85vh;
+  overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,.4);
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.modal-header {
+  padding:20px 24px; border-bottom:1px solid var(--border-color);
+  display:flex; align-items:flex-start; justify-content:space-between;
+  position:sticky; top:0; background:var(--bg-secondary); z-index:1;
+  border-radius:16px 16px 0 0;
+}
+.modal-header h2 { font-size:18px; font-weight:700; }
+.modal-header .modal-sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.modal-close {
+  background:var(--bg-tertiary); border:none; color:var(--text-secondary);
+  width:32px; height:32px; border-radius:8px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:all .2s;
+}
+.modal-close:hover { background:var(--rose); color:#fff; }
+.modal-body { padding:20px 24px; }
+.modal-section { margin-bottom:20px; }
+.modal-section-title {
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  color:var(--emerald); letter-spacing:.8px; margin-bottom:10px;
+  padding-bottom:6px; border-bottom:1px solid var(--border-color);
+}
+.modal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+@media(max-width:640px) { .modal-grid { grid-template-columns:1fr 1fr; } }
+.modal-field-label { font-size:11px; color:var(--text-muted); margin-bottom:2px; }
+.modal-field-value { font-size:13px; color:var(--text-primary); font-weight:500; }
+
+/* EDU KPI */
+.edu-kpi {
+  background:var(--bg-secondary); border:1px solid var(--border-color);
+  border-radius:12px; padding:14px; display:flex; align-items:center; gap:12px;
+}
+.edu-kpi .edu-dot {
+  width:12px; height:12px; border-radius:50%; flex-shrink:0;
+}
+.edu-kpi .edu-val { font-size:22px; font-weight:700; }
+.edu-kpi .edu-label { font-size:12px; color:var(--text-secondary); }
+
+/* CHART CONTAINER */
+.chart-container { position:relative; width:100%; }
+.chart-container canvas { max-width:100%; }
+
+/* SCROLLABLE LIST */
+.scroll-list { max-height:320px; overflow-y:auto; }
+
+/* TRAINING TABLE */
+.compact-table { width:100%; border-collapse:collapse; font-size:12px; }
+.compact-table th {
+  background:var(--bg-tertiary); color:var(--text-secondary);
+  padding:8px 10px; text-align:left; font-weight:600;
+  font-size:11px; text-transform:uppercase;
+}
+.compact-table td {
+  padding:8px 10px; border-top:1px solid var(--border-color);
+  color:var(--text-primary);
+}
+.compact-table tbody tr:hover { background:var(--bg-hover); }
+
+/* FOOTER */
+.footer {
+  flex-shrink:0; text-align:center; padding:12px 20px;
+  font-size:11px; color:var(--text-muted);
+  border-top:1px solid var(--border-color);
+  background:var(--bg-secondary);
+}
+
+/* SPACE HELPERS */
+.mt-16 { margin-top:16px; }
+.mb-16 { margin-bottom:16px; }
+.gap-16 { gap:16px; }
+
+/* Responsive filter */
+@media(max-width:768px) {
+  .filter-bar input { min-width:100%; }
+  .filter-bar select { min-width:calc(50% - 5px); }
+}
+</style>
+<style>
+/* iOS-style segmented control (source switch) */
+.src-toggle{position:relative;display:inline-flex;background:rgba(120,120,128,.22);border:none;border-radius:11px;padding:3px;margin-right:2px}
+[data-theme="light"] .src-toggle{background:rgba(120,120,128,.16)}
+.src-toggle button{position:relative;z-index:1;width:auto;height:auto;background:none;border:none;color:var(--text-secondary);padding:6px 15px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;font-family:inherit;line-height:1;white-space:nowrap;transition:color .25s ease}
+.src-toggle button:hover{background:none;color:var(--text-primary)}
+.src-toggle button.active{color:#fff}
+.src-thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;background:linear-gradient(180deg,#10b981,#059669);box-shadow:0 2px 8px rgba(16,185,129,.45),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .34s cubic-bezier(.34,1.3,.5,1),width .3s ease}
+@media(max-width:1100px){.updated{display:none}}
+#dashOverlay{position:fixed;inset:0;z-index:1000;background:var(--bg-primary);display:flex;align-items:center;justify-content:center}
+.dash-loading{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--text-secondary)}
+.dash-spinner{width:46px;height:46px;border:3px solid var(--border-color);border-top-color:var(--emerald);border-radius:50%;animation:dashspin .8s linear infinite}
+@keyframes dashspin{to{transform:rotate(360deg)}}
+.dash-error{max-width:640px;margin:20px;background:var(--bg-secondary);border:1px solid var(--rose);border-radius:14px;padding:24px;color:var(--text-primary);line-height:1.7;font-size:13px}
+.dash-error b{color:var(--rose)}
+.dash-error code{background:var(--bg-tertiary);padding:1px 6px;border-radius:5px;font-size:12px;color:var(--amber)}
+</style>
+</head>
+<body>
+
+<div id="dashOverlay"><div class="dash-loading"><div class="dash-spinner"></div><div style="font-weight:600;color:var(--text-primary)">Memuat dashboard…</div></div></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="icon-circle"><span class="material-icons-round">factory</span></div>
+    <div>
+      <h1>MPP Sungai Dua</h1>
+      <p>Human Resources Dashboard</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="updated" id="updatedInfo">Memuat…</span>
+    <div class="src-toggle" id="srcToggle" data-active="sheet">
+      <span class="src-thumb"></span>
+      <button data-src="sheet" onclick="switchSource('sheet')">Sheet</button>
+      <button data-src="db" onclick="switchSource('db')">Database</button>
+    </div>
+    <button onclick="loadData(true)" title="Refresh"><span class="material-icons-round" style="font-size:18px">refresh</span></button>
+    <button onclick="toggleTheme()" title="Toggle Tema" id="themeBtn"><span class="material-icons-round" style="font-size:18px">dark_mode</span></button>
+  </div>
+</header>
+<div class="header-accent"></div>
+
+<!-- TAB BAR -->
+<nav class="tab-bar">
+  <span class="tab-indicator" id="tabIndicator"></span>
+  <button class="tab-btn active" onclick="switchTab(0)"><span class="material-icons-round">bar_chart</span> Overview</button>
+  <button class="tab-btn" onclick="switchTab(1)"><span class="material-icons-round">people</span> Data Karyawan</button>
+  <button class="tab-btn" onclick="switchTab(2)"><span class="material-icons-round">description</span> Kontrak</button>
+  <button class="tab-btn" onclick="switchTab(3)"><span class="material-icons-round">insights</span> Demografi</button>
+  <button class="tab-btn" onclick="switchTab(4)"><span class="material-icons-round">account_tree</span> Struktur</button>
+  <button class="tab-btn" onclick="switchTab(5)"><span class="material-icons-round">school</span> Pendidikan</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- TAB 0: OVERVIEW -->
+<div class="tab-content active" id="tab-0">
+  <!-- KPI Cards -->
+  <div class="grid-6 mb-16" id="kpi-cards">
+    <div class="kpi-card kpi-green">
+      <div class="kpi-icon"><span class="material-icons-round">people</span></div>
+      <div class="kpi-label">Total Karyawan Aktif</div>
+      <div class="kpi-value" id="kpiTotal" data-count="0">0</div>
+      <div class="kpi-desc">Karyawan terdaftar</div>
+    </div>
+    <div class="kpi-card kpi-cyan">
+      <div class="kpi-icon"><span class="material-icons-round">shield</span></div>
+      <div class="kpi-label">PKWTT</div>
+      <div class="kpi-value" id="kpiPkwtt" data-count="0">0</div>
+      <div class="kpi-desc">Karyawan Tetap</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-icon"><span class="material-icons-round">schedule</span></div>
+      <div class="kpi-label">PKWT</div>
+      <div class="kpi-value" id="kpiPkwt" data-count="0">0</div>
+      <div class="kpi-desc">Kontrak Waktu Tertentu</div>
+    </div>
+    <div class="kpi-card kpi-violet">
+      <div class="kpi-icon"><span class="material-icons-round">handyman</span></div>
+      <div class="kpi-label">PKHL</div>
+      <div class="kpi-value" id="kpiPkhl" data-count="0">0</div>
+      <div class="kpi-desc">Harian Lepas</div>
+    </div>
+    <div class="kpi-card kpi-rose">
+      <div class="kpi-icon"><span class="material-icons-round">person_remove</span></div>
+      <div class="kpi-label">Karyawan Keluar</div>
+      <div class="kpi-value" id="kpiKeluar" data-count="0">0</div>
+      <div class="kpi-desc">Tidak aktif</div>
+    </div>
+    <div class="kpi-card kpi-teal">
+      <div class="kpi-icon"><span class="material-icons-round">wc</span></div>
+      <div class="kpi-label">Rasio Gender</div>
+      <div class="kpi-value" id="kpiGender" style="font-size:22px">—</div>
+      <div class="kpi-desc" id="kpiGenderDesc">Perempuan: —</div>
+    </div>
+  </div>
+
+  <!-- Row 2: Charts -->
+  <div class="grid-2 mb-16">
+    <div class="card">
+      <div class="card-title"><span class="material-icons-round">apartment</span> Distribusi per Departemen</div>
+      <div class="chart-container" style="height:300px"><canvas id="chartDept"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="material-icons-round">donut_large</span> Status Karyawan</div>
+      <div class="chart-container" style="height:300px"><canvas id="chartStatus"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 3 -->
+  <div class="grid-3 mb-16">
+    <div class="card">
+      <div class="card-title"><span class="material-icons-round">trending_up</span> Tren Rekrutmen 12 Bulan</div>
+      <div class="chart-container" style="height:240px"><canvas id="chartTrend"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="material-icons-round">leaderboard</span> Top 10 Section</div>
+      <div class="chart-container" style="height:240px"><canvas id="chartSection"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="material-icons-round">notification_important</span> Kontrak Mendekati Jatuh Tempo</div>
+      <div class="scroll-list" id="contractAlertsList"></div>
+    </div>
+  </div>
+
+  <!-- Row 4: Training & Acting -->
+  <div class="card">
+    <div class="card-title"><span class="material-icons-round">psychology</span> Training &amp; Acting</div>
+    <div class="data-table-wrap">
+      <table class="compact-table">
+        <thead><tr><th>Nama</th><th>NIK</th><th>Departemen</th><th>Jabatan</th><th>Program</th></tr></thead>
+        <tbody id="trainingTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 1: DATA KARYAWAN -->
+<div class="tab-content" id="tab-1">
+  <div class="filter-bar">
+    <input type="text" id="empSearch" placeholder="Cari nama atau NIK..." oninput="filterEmployees()">
+    <select id="filterStatus" onchange="filterEmployees()"><option value="">Semua Status</option><option>PKWTT</option><option>PKWT</option><option>PKHL</option><option>Keluar</option></select>
+    <select id="filterDept" onchange="filterEmployees()"><option value="">Semua Dept</option></select>
+    <select id="filterGender" onchange="filterEmployees()"><option value="">Semua Gender</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+    <select id="filterEdu" onchange="filterEmployees()"><option value="">Semua Pendidikan</option></select>
+    <select id="sortBy" onchange="filterEmployees()"><option value="nama">Sort: Nama</option><option value="nik">Sort: NIK</option><option value="tmk">Sort: TMK</option><option value="departemen">Sort: Departemen</option></select>
+    <button onclick="toggleSortOrder()" id="sortOrderBtn" style="background:var(--bg-secondary);border:1px solid var(--border-color);color:var(--text-primary);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:16px" title="Urutan">A→Z</button>
+  </div>
+  <div class="filter-count" id="empCount"></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="data-table-wrap" style="max-height:60vh;overflow-y:auto">
+      <table class="data-table">
+        <thead>
+          <tr><th>No</th><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Departemen</th><th>Section</th><th>Status</th><th>Masa Kerja</th><th>Umur</th><th>Kontrak</th></tr>
+        </thead>
+        <tbody id="empTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pagination" id="empPagination"></div>
+</div>
+
+<!-- TAB 2: KONTRAK -->
+<div class="tab-content" id="tab-2">
+  <div class="grid-6 mb-16" style="grid-template-columns:repeat(4,1fr)">
+    <div class="contract-kpi ckpi-red">
+      <div class="ckpi-value pulse" id="ckpiExpired" style="color:var(--rose)">0</div>
+      <div class="ckpi-label">Expired</div>
+    </div>
+    <div class="contract-kpi ckpi-orange">
+      <div class="ckpi-value" id="ckpi30" style="color:var(--orange)">0</div>
+      <div class="ckpi-label">&lt; 30 Hari</div>
+    </div>
+    <div class="contract-kpi ckpi-yellow">
+      <div class="ckpi-value" id="ckpi60" style="color:var(--amber)">0</div>
+      <div class="ckpi-label">&lt; 60 Hari</div>
+    </div>
+    <div class="contract-kpi ckpi-blue">
+      <div class="ckpi-value" id="ckpi90" style="color:var(--cyan)">0</div>
+      <div class="ckpi-label">&lt; 90 Hari</div>
+    </div>
+  </div>
+  <div class="card mb-16">
+    <div class="card-title"><span class="material-icons-round">date_range</span> Timeline Kontrak 6 Bulan Ke Depan</div>
+    <div class="chart-container" style="height:280px"><canvas id="chartContractTimeline"></canvas></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="card-title" style="padding:16px 20px 0"><span class="material-icons-round">list_alt</span> Detail Alert Kontrak</div>
+    <div class="data-table-wrap" style="max-height:50vh;overflow-y:auto">
+      <table class="data-table">
+        <thead><tr><th>NIK</th><th>Nama</th><th>Dept</th><th>Jabatan</th><th>Status</th><th>Akhir Kontrak</th><th>Urgensi</th></tr></thead>
+        <tbody id="contractAlertTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: DEMOGRAFI -->
+<div class="tab-content" id="tab-3">
+  <div class="grid-2x3">
+    <div class="card"><div class="card-title"><span class="material-icons-round">wc</span> Gender</div><div class="chart-container" style="height:280px"><canvas id="chartGender"></canvas></div></div>
+    <div class="card"><div class="card-title"><span class="material-icons-round">cake</span> Usia</div><div class="chart-container" style="height:280px"><canvas id="chartAge"></canvas></div></div>
+    <div class="card"><div class="card-title"><span class="material-icons-round">church</span> Agama</div><div class="chart-container" style="height:280px"><canvas id="chartReligion"></canvas></div></div>
+    <div class="card"><div class="card-title"><span class="material-icons-round">bloodtype</span> Golongan Darah</div><div class="chart-container" style="height:280px"><canvas id="chartBlood"></canvas></div></div>
+    <div class="card"><div class="card-title"><span class="material-icons-round">work_history</span> Masa Kerja</div><div class="chart-container" style="height:280px"><canvas id="chartTenure"></canvas></div></div>
+    <div class="card"><div class="card-title"><span class="material-icons-round">location_on</span> Lokasi Kerja</div><div class="chart-container" style="height:280px"><canvas id="chartLocation"></canvas></div></div>
+  </div>
+</div>
+
+<!-- TAB 4: STRUKTUR -->
+<div class="tab-content" id="tab-4">
+  <div class="card mb-16">
+    <div class="card-title"><span class="material-icons-round">apartment</span> Department Headcount</div>
+    <div class="chart-container" style="height:380px"><canvas id="chartDeptHeadcount"></canvas></div>
+  </div>
+  <div class="grid-2-eq mb-16">
+    <div class="card"><div class="card-title"><span class="material-icons-round">diversity_3</span> Departemen × Gender</div><div class="chart-container" style="height:300px"><canvas id="chartDeptGender"></canvas></div></div>
+    <div class="card"><div class="card-title"><span class="material-icons-round">military_tech</span> Level Jabatan</div><div class="chart-container" style="height:300px"><canvas id="chartLevel"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="material-icons-round">grade</span> Grade Distribution</div>
+    <div class="chart-container" style="height:280px"><canvas id="chartGrade"></canvas></div>
+  </div>
+</div>
+
+<!-- TAB 5: PENDIDIKAN -->
+<div class="tab-content" id="tab-5">
+  <div class="grid-6 mb-16" id="eduKpiCards"></div>
+  <div class="grid-2-eq">
+    <div class="card"><div class="card-title"><span class="material-icons-round">donut_large</span> Komposisi Pendidikan</div><div class="chart-container" style="height:300px"><canvas id="chartEduDoughnut"></canvas></div></div>
+    <div class="card"><div class="card-title"><span class="material-icons-round">bar_chart</span> Pendidikan per Departemen</div><div class="chart-container" style="height:300px"><canvas id="chartEduDept"></canvas></div></div>
+  </div>
+</div>
+
+</main>
+
+<!-- EMPLOYEE DETAIL MODAL -->
+<div class="modal-overlay" id="empModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalName"></h2>
+        <div class="modal-sub"><span id="modalNik"></span> &nbsp; <span id="modalStatusBadge"></span></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  &copy; 2026 MPP Sungai Dua — Sistem Informasi Kepegawaian &nbsp;|&nbsp; Dashboard HR v2.0
+</footer>
+
+<script>
+// ========== EMBEDDED DATA ==========
+// ═══════════ DATA LANGSUNG DARI SUMBER ASLI ═══════════
+// STATS & EMPLOYEES kini dibangun runtime dari Google Sheet "MPP 2026"
+// atau Database Master (api_master.php), memakai pipeline yang sama persis
+// dengan index.html. Data contoh (embedded) sudah dihapus.
+let STATS = {};
+let EMPLOYEES = [];
+
+// ---- KONFIG SUMBER ----
+const SHEET_ID   = "1kDqhwBSpSkwoKirM4ZaRsXZwt4477rGtcipMbW9w2Ik";
+const SHEET_NAME = "MPP 2026";
+const CACHE_KEY  = "mpp_sungaidua_v6";
+const CACHE_TTL  = 5 * 60 * 1000;
+const MASTER_DB_API = "api_master.php";
+const MASTER_DB_KEY = "sungaidua-hr-2026-x7f2";
+
+let currentSource = "sheet";
+try { const s = localStorage.getItem("mpp_source_pref"); if (s === "sheet" || s === "db") currentSource = s; } catch (e) {}
+
+const COL = {
+  NO:["NO"], KD:["KD"], DINAS:["DINAS"], NIK:["NIK"], NIK_SAP:["NIK SAP"], NAMA:["NAMA"],
+  JABATAN:["JABATAN"], TRAINING:["TRAINING/ACTING","ACTING","TRAINING"],
+  DEPT:["DEPARTEMENT","SUNGAI DUA DEPARTEMENT","DEPARTMENT"], SECTION:["SECTION","SEKSI"],
+  SUB_AREA:["SUB AREA","SUNGAI DUA SUB AREA"], LOKASI:["LOKASI KERJA","LOKASI KERJA "],
+  GRADE:["GRADE/PANGKAT","GRADE","PANGKAT"], LEVEL:["LEVEL"], STATUS:["STATUS",". STATUS","STATUS KONTRAK"],
+  TMK:["TMK","TANGGAL MULAI KERJA"],
+  AWAL_KTR:["AWAL KONTRAK PERTAMA BERGABUNG","AWAL KONTRAK PERTAMA","AWAL KONTRAK","TMK"],
+  AKHIR_KTR:["AKHIR KONTRAK PERTAMA","AKHIR KONTRAK PERTAMA BERGABUNG","AKHIR KONTRAK"],
+  TGL_KELUAR:["TGL KRY KELUAR","OUT TGL KRY KELUAR","TANGGAL KELUAR","TGL KELUAR"],
+  KET_OUT:["KETERANGAN OUT","KET OUT"], JK:["JENIS KELAMIN","GENDER"], TMP_LAHIR:["TEMPAT LAHIR"],
+  TGL_LAHIR:["TANGGAL LAHIR","TGL LAHIR"], GOL_DARAH:["GOLONGAN DARAH","GOL DARAH","GOL. DARAH"],
+  AGAMA:["AGAMA"], HP:["NOMOR HP 1","NOMOR HP","NO HP","HP"], EMAIL:["ALAMAT EMAIL","EMAIL"],
+  PENDIDIKAN:["TINGKAT","TINGKAT PENDIDIKAN","PENDIDIKAN"], VCN:["VCN","NO VCN"],
+  NO_KONTRAK:["NO KONTRAK","NOMOR KONTRAK"], KODE:["KODE"],
+};
+
+function parseCSV(csv){
+  const rows=[]; let row=[],cell="",inQ=false;
+  for(let i=0;i<csv.length;i++){ const c=csv[i],nx=csv[i+1];
+    if(c==='"'){ if(inQ&&nx==='"'){cell+='"';i++;} else inQ=!inQ; }
+    else if(c===','&&!inQ){ row.push(cell.trim());cell=""; }
+    else if((c==='\r'||c==='\n')&&!inQ){ if(c==='\r'&&nx==='\n')i++; row.push(cell.trim()); if(row.some(v=>v!==""))rows.push(row); row=[];cell=""; }
+    else{ cell+=(c==='\n'?' ':c); }
+  }
+  if(cell.trim()||row.length){ row.push(cell.trim()); if(row.some(v=>v!==""))rows.push(row); }
+  return rows;
+}
+function n(s){ return (s||"").trim().toUpperCase().replace(/\s+/g," ").replace(/\n+/g," "); }
+function buildColMap(headers){
+  const norm=headers.map(n); const map={};
+  for(const [key,aliases] of Object.entries(COL)){
+    const nas=aliases.map(n); let found=-1;
+    if(found===-1){ outer1: for(const na of nas) for(let i=0;i<norm.length;i++) if(norm[i]===na){found=i;break outer1;} }
+    if(found===-1){ outer2: for(const na of nas) for(let i=0;i<norm.length;i++) if(norm[i].startsWith(na+" ")||norm[i].startsWith(na+"\n")){found=i;break outer2;} }
+    if(found===-1){ outer3: for(const na of nas) for(let i=0;i<norm.length;i++) if(norm[i].endsWith(" "+na)){found=i;break outer3;} }
+    if(found!==-1) map[key]=found;
+  }
+  return map;
+}
+const BLN={januari:0,februari:1,maret:2,april:3,mei:4,juni:5,juli:6,agustus:7,september:8,oktober:9,november:10,desember:11,jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,agu:7,sep:8,oct:9,okt:9,nov:10,dec:11,des:11};
+function parseDate(s){
+  if(!s||!s.trim()||s==="-") return null; s=s.trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){ const d=new Date(s.slice(0,10)); return isNaN(d)?null:d; }
+  const m=s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+  if(m){ const mn=BLN[m[2].toLowerCase()]; if(mn!==undefined) return new Date(+m[3],mn,+m[1]); }
+  const m2=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m2) return new Date(+m2[3],+m2[2]-1,+m2[1]);
+  const d=new Date(s); return isNaN(d)?null:d;
+}
+function toDate(d){ if(!d) return null; if(d instanceof Date) return isNaN(d.getTime())?null:d; const dt=new Date(d); return isNaN(dt.getTime())?null:dt; }
+function ymStr(d){ d=toDate(d); if(!d) return null; return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+function daysLeft(d){ d=toDate(d); if(!d) return null; return Math.round((d-new Date())/86400000); }
+function ageYears(d){ d=toDate(d); if(!d) return null; return Math.floor((new Date()-d)/(365.25*86400000)); }
+function masaKerja(d){ d=toDate(d); if(!d) return null; return Math.floor((new Date()-d)/(30.44*86400000)); }
+
+function enrichRow(get){
+  const kdRaw=get("KD").toUpperCase().replace(/[^A-Z]/g,"");
+  const kodeRaw=get("KODE").toUpperCase().replace(/[^A-Z]/g,"");
+  const kd=kdRaw||kodeRaw||"";
+  const statusRaw=get("STATUS").toUpperCase().replace(/\./g,"").trim();
+  const levelRaw=get("LEVEL").toUpperCase().trim();
+  const jkRaw=get("JK").toUpperCase();
+  const awalObj=parseDate(get("AWAL_KTR")), akhirObj=parseDate(get("AKHIR_KTR"));
+  const keluarObj=parseDate(get("TGL_KELUAR")), lahirObj=parseDate(get("TGL_LAHIR"));
+  return {
+    NIK:get("NIK"), NAMA:get("NAMA"), KD:kd, DINAS:get("DINAS").toUpperCase(),
+    JABATAN:get("JABATAN"), TRAINING:get("TRAINING"), DEPT:get("DEPT"), SECTION:get("SECTION"),
+    SUB_AREA:get("SUB_AREA"), LOKASI:get("LOKASI"), GRADE:get("GRADE"), LEVEL:levelRaw, STATUS:statusRaw,
+    TMK_STR:get("TMK"), AWAL_STR:get("AWAL_KTR"), AKHIR_STR:get("AKHIR_KTR"), KELUAR_STR:get("TGL_KELUAR"),
+    KET_OUT:get("KET_OUT"), JK:jkRaw, TMP_LAHIR:get("TMP_LAHIR"), TGL_LAHIR_S:get("TGL_LAHIR"),
+    GOL_DARAH:get("GOL_DARAH"), AGAMA:get("AGAMA"), PENDIDIKAN:get("PENDIDIKAN"), EMAIL:get("EMAIL"),
+    HP:get("HP"), VCN:get("VCN"), NO_KONTRAK:get("NO_KONTRAK"),
+    USIA:ageYears(lahirObj), MASA_BLN:masaKerja(awalObj), SISA_HARI:daysLeft(akhirObj),
+    AWAL_OBJ:awalObj, AKHIR_OBJ:akhirObj, KELUAR_OBJ:keluarObj, LAHIR_OBJ:lahirObj, IS_AKTIF:kd==="A",
+  };
+}
+
+async function fetchFromSheet(force){
+  if(!force){ try{ const c=sessionStorage.getItem(CACHE_KEY),t=sessionStorage.getItem(CACHE_KEY+"_t"); if(c&&t&&(Date.now()-+t)<CACHE_TTL) return JSON.parse(c);}catch(e){} }
+  const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+  setLoadingSub("Mengunduh data dari Google Sheets...");
+  const resp=await fetch(url); if(!resp.ok) throw new Error(`Gagal fetch: HTTP ${resp.status}`);
+  setLoadingSub("Mengurai data CSV..."); const csv=await resp.text(); const rows=parseCSV(csv);
+  let hIdx=-1;
+  for(let i=0;i<Math.min(rows.length,8);i++){ const r=rows[i].map(n);
+    if(r.some(h=>h==="NIK"||h.startsWith("NIK "))&&r.some(h=>h==="NAMA"||h.startsWith("NAMA "))){ hIdx=i;break; } }
+  if(hIdx===-1) throw new Error("Baris header tidak ditemukan. Periksa apakah sheet 'MPP 2026' masih dapat diakses publik.");
+  const headers=rows[hIdx], cm=buildColMap(headers), NAMA_I=cm["NAMA"];
+  setLoadingSub("Memproses data karyawan...");
+  const dataRows=rows.slice(hIdx+1).filter(row=>{ if(NAMA_I===undefined) return false; return (row[NAMA_I]||"").trim()!==""; });
+  const enriched=dataRows.map(row=>enrichRow(key=>cm[key]!==undefined?(row[cm[key]]||"").trim():""));
+  const result={data:enriched};
+  try{ sessionStorage.setItem(CACHE_KEY,JSON.stringify(result)); sessionStorage.setItem(CACHE_KEY+"_t",Date.now().toString()); }catch(e){}
+  return result;
+}
+async function fetchFromMasterDB(force){
+  const CK=CACHE_KEY+"_db";
+  if(!force){ try{ const c=sessionStorage.getItem(CK),t=sessionStorage.getItem(CK+"_t"); if(c&&t&&(Date.now()-+t)<CACHE_TTL) return JSON.parse(c);}catch(e){} }
+  setLoadingSub("Menghubungkan ke Database Master...");
+  const resp=await fetch(`${MASTER_DB_API}?key=${encodeURIComponent(MASTER_DB_KEY)}`);
+  let payload; try{ payload=await resp.json(); }catch(e){ throw new Error(`Server tidak mengembalikan JSON valid (HTTP ${resp.status}). Pastikan api_master.php sudah diupload & PHP aktif.`); }
+  if(!resp.ok||!payload.success) throw new Error(payload.message||`Gagal mengambil data dari database master (HTTP ${resp.status}).`);
+  setLoadingSub("Memproses data karyawan...");
+  const enriched=payload.data.map(obj=>enrichRow(key=>(obj[key]??"").toString().trim()));
+  const result={data:enriched};
+  try{ sessionStorage.setItem(CK,JSON.stringify(result)); sessionStorage.setItem(CK+"_t",Date.now().toString()); }catch(e){}
+  return result;
+}
+async function fetchData(force){ return currentSource==="db"?fetchFromMasterDB(force):fetchFromSheet(force); }
+
+// ---- MAP enriched row -> bentuk EMPLOYEE (camelCase) yang dipakai UI ----
+function mapEmployee(d){
+  const isoP=v=>{ if(v==null||v==="") return null; let dt=(v instanceof Date)?v:parseDate(String(v)); if(!dt) dt=toDate(v); return dt?dt.toISOString():null; };
+  const jkS=(d.JK||"");
+  const jk = jkS.includes("PEREMPUAN")||jkS==="P" ? "P" : (jkS.includes("LAKI")||jkS==="L" ? "L" : "");
+  const status = d.KD==="N" ? "Keluar" : (d.STATUS||"—");
+  const masaStr = (d.MASA_BLN!=null) ? (Math.floor(d.MASA_BLN/12)+" thn "+(d.MASA_BLN%12)+" bln") : "";
+  const sisaStr = (d.SISA_HARI!=null) ? (d.SISA_HARI>=0 ? (d.SISA_HARI+" hari") : ("Lewat "+Math.abs(d.SISA_HARI)+" hari")) : "";
+  return {
+    kd:d.KD, nik:d.NIK, nama:d.NAMA, jabatan:d.JABATAN, trainingActing:d.TRAINING||null,
+    departemen:d.DEPT, section:d.SECTION, subArea:d.SUB_AREA, lokasi:d.LOKASI, grade:d.GRADE,
+    level:d.LEVEL, status:status,
+    tmk:isoP(d.TMK_STR)||isoP(d.AWAL_OBJ), awalKontrak:isoP(d.AWAL_OBJ),
+    akhirKontrak:isoP(d.AKHIR_OBJ), tglKeluar:isoP(d.KELUAR_OBJ),
+    jenisKelamin:jk, tempatLahir:d.TMP_LAHIR, tanggalLahir:isoP(d.LAHIR_OBJ),
+    golDarah:d.GOL_DARAH, agama:d.AGAMA, pendidikan:d.PENDIDIKAN, noHp:d.HP, email:d.EMAIL,
+    vcn:d.VCN, noKontrak:d.NO_KONTRAK,
+    masaKerja:masaStr, umur:(d.USIA!=null?d.USIA:""), sisaKontrak:sisaStr,
+    _masaBln:(d.MASA_BLN!=null?d.MASA_BLN:null), _sisa:(d.SISA_HARI!=null?d.SISA_HARI:null),
+  };
+}
+
+// ---- Bangun STATS agregat dari daftar EMPLOYEES ----
+function cb(arr, keyFn, top){
+  const m={}; arr.forEach(x=>{ const k=(keyFn(x)||"(Kosong)"); m[k]=(m[k]||0)+1; });
+  let e=Object.entries(m).sort((a,b)=>b[1]-a[1]); if(top) e=e.slice(0,top);
+  return e.map(([name,value])=>({name,value}));
+}
+function ageBuckets(active){
+  const b={"<25":0,"25-30":0,"31-35":0,"36-40":0,"41-45":0,"46-50":0,">50":0};
+  active.forEach(e=>{ const u=e.umur; if(u===""||u==null||isNaN(u)) return; if(u<25)b["<25"]++;else if(u<=30)b["25-30"]++;else if(u<=35)b["31-35"]++;else if(u<=40)b["36-40"]++;else if(u<=45)b["41-45"]++;else if(u<=50)b["46-50"]++;else b[">50"]++; });
+  return Object.entries(b).map(([name,value])=>({name,value}));
+}
+function tenureBuckets(active){
+  const b={"<1 th":0,"1-2 th":0,"3-5 th":0,"6-10 th":0,">10 th":0};
+  active.forEach(e=>{ const m=e._masaBln; if(m==null) return; const th=m/12; if(th<1)b["<1 th"]++;else if(th<3)b["1-2 th"]++;else if(th<6)b["3-5 th"]++;else if(th<=10)b["6-10 th"]++;else b[">10 th"]++; });
+  return Object.entries(b).map(([name,value])=>({name,value}));
+}
+function joinTrendFn(emps){
+  const now=new Date(); const arr=[];
+  for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); const ym=ymStr(d);
+    arr.push({ month:d.toLocaleString("id-ID",{month:"short",year:"2-digit"}),
+      masuk:emps.filter(e=>ymStr(e.awalKontrak)===ym).length,
+      keluar:emps.filter(e=>ymStr(e.tglKeluar)===ym).length }); }
+  return arr;
+}
+function contractAlertsFn(active){
+  const res=[];
+  active.forEach(e=>{
+    if(e.status==="PKWTT"||e.status==="Keluar") return;
+    const days=e._sisa; if(days==null) return;
+    let urg=null;
+    if(days<0) urg="EXPIRED"; else if(days<=30) urg="CRITICAL"; else if(days<=60) urg="WARNING"; else if(days<=90) urg="INFO"; else return;
+    res.push({ nama:e.nama, nik:e.nik, departemen:e.departemen, jabatan:e.jabatan, status:e.status, akhirKontrak:e.akhirKontrak, urgency:urg });
+  });
+  return res;
+}
+function deptGenderFn(active){
+  const m={};
+  active.forEach(e=>{ const d=e.departemen||"(Kosong)"; if(!m[d]) m[d]={dept:d,L:0,P:0}; if(e.jenisKelamin==="P") m[d].P++; else m[d].L++; });
+  return Object.values(m).sort((a,b)=>(b.L+b.P)-(a.L+a.P)).slice(0,12);
+}
+function buildStats(emps){
+  const active=emps.filter(e=>e.kd==="A");
+  const keluar=emps.filter(e=>e.kd==="N");
+  const L=active.filter(e=>e.jenisKelamin==="L").length;
+  const P=active.filter(e=>e.jenisKelamin==="P").length;
+  const tot=active.length;
+  const alerts=contractAlertsFn(active);
+  return {
+    kpi:{ totalKaryawan:tot, totalKeluar:keluar.length,
+      pkwt:active.filter(e=>e.status==="PKWT").length,
+      pkwtt:active.filter(e=>e.status==="PKWTT").length,
+      pkhl:active.filter(e=>e.status==="PKHL").length,
+      lakilaki:L, perempuan:P, ratioGender:(tot?(P/tot*100).toFixed(1):"0") },
+    contracts:{ contractAlerts:alerts,
+      expired:alerts.filter(a=>a.urgency==="EXPIRED").length,
+      expiring30:alerts.filter(a=>a.urgency==="CRITICAL").length,
+      expiring60:alerts.filter(a=>a.urgency==="WARNING").length,
+      expiring90:alerts.filter(a=>a.urgency==="INFO").length,
+      totalKontrakAktif:active.filter(e=>e.status!=="PKWTT").length },
+    distribution:{
+      department:cb(active,e=>e.departemen),
+      status:cb(active,e=>e.status),
+      gender:[{name:"Laki-laki",value:L},{name:"Perempuan",value:P}],
+      age:ageBuckets(active),
+      religion:cb(active,e=>e.agama),
+      bloodType:cb(active,e=>e.golDarah),
+      tenure:tenureBuckets(active),
+      location:cb(active,e=>e.lokasi,12),
+      level:cb(active,e=>e.level),
+      grade:cb(active,e=>e.grade),
+      education:cb(active,e=>e.pendidikan),
+    },
+    topSections:cb(active,e=>e.section,10),
+    training:active.filter(e=>e.trainingActing).slice(0,100).map(e=>({nama:e.nama,nik:e.nik,departemen:e.departemen,jabatan:e.jabatan,training:e.trainingActing})),
+    crossTab:{ deptGender:deptGenderFn(active) },
+    joinTrend:joinTrendFn(emps),
+  };
+}
+
+// ---- OVERLAY loading / error ----
+function showLoading(msg,sub){
+  const o=document.getElementById("dashOverlay"); if(!o) return; o.style.display="flex";
+  o.innerHTML='<div class="dash-loading"><div class="dash-spinner"></div><div style="font-weight:600;color:var(--text-primary)">'+msg+'</div><div id="loadSub" style="font-size:12px">'+(sub||"")+'</div></div>';
+}
+function setLoadingSub(m){ const el=document.getElementById("loadSub"); if(el) el.textContent=m; }
+function hideOverlay(){ const o=document.getElementById("dashOverlay"); if(o) o.style.display="none"; }
+function showError(msg,isDb){
+  const o=document.getElementById("dashOverlay"); if(!o) return; o.style.display="flex";
+  const tip=isDb ? 'Pastikan <code>api_master.php</code> & <code>master_db_config.php</code> sudah diupload ke folder yang sama, PHP aktif, dan <code>MASTER_DB_KEY</code> cocok dengan <code>MASTER_DB_ACCESS_KEY</code>.' : 'Pastikan Google Sheet dibagikan publik (Anyone with the link) dan nama sheet masih "MPP 2026".';
+  o.innerHTML='<div class="dash-error"><b>⚠️ Gagal memuat data</b><br><br><b>Error:</b> '+msg+'<br><br>'+tip+'<br><br><button onclick="loadData(true)" style="background:var(--emerald);color:#fff;border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-family:inherit">↻ Coba Lagi</button></div>';
+}
+
+// ---- UPDATE KPI DOM ----
+function setCount(id,v){ const el=document.getElementById(id); if(el){ el.dataset.count=v; el.textContent="0"; } }
+function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+function updateKpiDom(){
+  const k=STATS.kpi, c=STATS.contracts;
+  setCount("kpiTotal",k.totalKaryawan); setCount("kpiPkwtt",k.pkwtt); setCount("kpiPkwt",k.pkwt);
+  setCount("kpiPkhl",k.pkhl); setCount("kpiKeluar",k.totalKeluar);
+  setText("kpiGender",k.lakilaki+" : "+k.perempuan);
+  setText("kpiGenderDesc","Perempuan: "+k.ratioGender+"%");
+  setText("ckpiExpired",c.expired); setText("ckpi30",c.expiring30); setText("ckpi60",c.expiring60); setText("ckpi90",c.expiring90);
+}
+
+// ---- RENDER SEMUA ----
+function renderAll(){
+  filteredEmployees=[...EMPLOYEES];
+  updateKpiDom();
+  populateFilterDropdowns();
+  filterEmployees();
+  destroyAllCharts();
+  initAllCharts();
+  if(currentTab===3){ initDemoCharts(); chartsInit.demo=true; }
+  if(currentTab===4){ initStrukturCharts(); chartsInit.struktur=true; }
+  if(currentTab===5){ initPendidikanCharts(); chartsInit.pendidikan=true; }
+  countUp();
+}
+
+// ---- SOURCE TOGGLE + LOAD ----
+function syncSrcToggle(){
+  const c=document.getElementById("srcToggle"); if(!c) return;
+  c.setAttribute("data-active",currentSource);
+  c.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b.dataset.src===currentSource));
+  const active=c.querySelector("button.active"), thumb=c.querySelector(".src-thumb");
+  if(active&&thumb){ thumb.style.width=active.offsetWidth+"px"; thumb.style.transform="translateX("+active.offsetLeft+"px)"; }
+}
+function switchSource(src){ if(src===currentSource) return; currentSource=src; try{ localStorage.setItem("mpp_source_pref",src); }catch(e){} loadData(true); }
+
+async function loadData(force){
+  const isDb=currentSource==="db";
+  syncSrcToggle();
+  showLoading("Menghubungkan ke "+(isDb?"Database Master":"Google Sheet")+"…", isDb?"Memuat data dari tabel karyawan":"Memuat data MPP 2026");
+  try{
+    const {data}=await fetchData(force);
+    EMPLOYEES=data.map(mapEmployee);
+    STATS=buildStats(EMPLOYEES);
+    renderAll();
+    const now=new Date();
+    setText("updatedInfo","Diperbarui: "+now.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})+" "+now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+" · "+(isDb?"DB Master":"GSheet"));
+    hideOverlay();
+  }catch(err){ showError(err.message,isDb); }
+}
+
+// ========== THEME ==========
+function toggleTheme(){
+  const h=document.documentElement;
+  const isDark=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeBtn').querySelector('.material-icons-round').textContent=isDark?'light_mode':'dark_mode';
+  // Recreate charts with new colors
+  destroyAllCharts();
+  initAllCharts();
+}
+
+// ========== TABS ==========
+let currentTab=0;
+function switchTab(i){
+  currentTab=i;
+  document.querySelectorAll('.tab-content').forEach((t,idx)=>{
+    t.classList.toggle('active',idx===i);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,idx)=>{
+    b.classList.toggle('active',idx===i);
+  });
+  moveTabIndicator();
+  // Initialize charts on first visit
+  if(i===3 && !chartsInit.demo) { initDemoCharts(); chartsInit.demo=true; }
+  if(i===4 && !chartsInit.struktur) { initStrukturCharts(); chartsInit.struktur=true; }
+  if(i===5 && !chartsInit.pendidikan) { initPendidikanCharts(); chartsInit.pendidikan=true; }
+}
+
+// ========== NAV INDICATOR (pill meluncur) ==========
+function moveTabIndicator(){
+  const bar=document.querySelector('.tab-bar');
+  const ind=document.getElementById('tabIndicator');
+  const act=bar?bar.querySelector('.tab-btn.active'):null;
+  if(bar&&ind&&act){
+    ind.style.width=act.offsetWidth+'px';
+    ind.style.height=act.offsetHeight+'px';
+    ind.style.transform='translate('+act.offsetLeft+'px,'+act.offsetTop+'px)';
+  }
+}
+
+// ========== COUNT UP ==========
+function countUp(){
+  document.querySelectorAll('.kpi-value[data-count]').forEach(el=>{
+    const target=parseInt(el.dataset.count);
+    const dur=1500; let start=0;
+    const step=target/dur*16;
+    const timer=setInterval(()=>{
+      start+=step;
+      if(start>=target){ el.textContent=target; clearInterval(timer); }
+      else el.textContent=Math.floor(start);
+    },16);
+  });
+}
+
+// ========== CHARTS ==========
+const chartInstances={};
+let chartsInit={overview:false,demo:false,struktur:false,pendidikan:false};
+
+function getTextColor(){ return getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#94a3b8'; }
+function getGridColor(){ return 'rgba(148,163,184,0.1)'; }
+function destroyAllCharts(){ Object.keys(chartInstances).forEach(k=>{ if(chartInstances[k]){chartInstances[k].destroy();delete chartInstances[k];} }); chartsInit={overview:false,demo:false,struktur:false,pendidikan:false}; }
+
+const CHART_COLORS=['#10b981','#06b6d4','#f59e0b','#f43f5e','#8b5cf6','#f97316','#14b8a6','#ec4899','#6366f1','#84cc16'];
+
+function initAllCharts(){
+  initOverviewCharts();
+  initKontrakCharts();
+}
+
+function initOverviewCharts(){
+  const tc=getTextColor(), gc=getGridColor();
+  // Dept distribution - horizontal bar
+  const deptData=[...STATS.distribution.department].sort((a,b)=>b.value-a.value);
+  chartInstances.dept=new Chart(document.getElementById('chartDept'),{
+    type:'bar',
+    data:{labels:deptData.map(d=>d.name),datasets:[{data:deptData.map(d=>d.value),backgroundColor:deptData.map((_,i)=>CHART_COLORS[i%CHART_COLORS.length]),borderRadius:4,barThickness:22}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11}}},y:{grid:{display:false},ticks:{color:tc,font:{size:11}}}}}
+  });
+
+  // Status doughnut
+  const statusMap={'PKWTT':'PKWTT','PKWT':'PKWT','PKHL':'PKHL','PKWT Trainee':'Trainee','Keluar':'Keluar'};
+  const sColors={'PKWTT':'#10b981','PKWT':'#f59e0b','PKHL':'#8b5cf6','PKWT Trainee':'#8b5cf6','Keluar':'#64748b'};
+  const sData=STATS.distribution.status;
+  chartInstances.status=new Chart(document.getElementById('chartStatus'),{
+    type:'doughnut',
+    data:{labels:sData.map(s=>statusMap[s.name]||s.name),datasets:[{data:sData.map(s=>s.value),backgroundColor:sData.map(s=>sColors[s.name]||'#64748b'),borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:tc,padding:16,font:{size:12},usePointStyle:true,pointStyleWidth:8}}}}
+  });
+  // Center text plugin
+  const statusCanvas=document.getElementById('chartStatus');
+  const centerTextPlugin={id:'centerText',afterDraw(chart){
+    const{ctx,width,height}=chart;
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='800 28px Inter';ctx.fillStyle=getTextColor();
+    ctx.fillText(STATS.kpi.totalKaryawan,width/2,height/2-8);
+    ctx.font='500 11px Inter';ctx.fillStyle=getTextColor();
+    ctx.fillText('Total Karyawan',width/2,height/2+14);
+    ctx.restore();
+  }};
+  chartInstances.status.config.plugins=[centerTextPlugin];
+  chartInstances.status.update();
+
+  // Trend area chart
+  const trendLabels=STATS.joinTrend.map(t=>t.month);
+  chartInstances.trend=new Chart(document.getElementById('chartTrend'),{
+    type:'line',
+    data:{labels:trendLabels,datasets:[
+      {label:'Masuk',data:STATS.joinTrend.map(t=>t.masuk),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.1)',fill:true,tension:.4,pointRadius:2,pointHoverRadius:5,borderWidth:2},
+      {label:'Keluar',data:STATS.joinTrend.map(t=>t.keluar),borderColor:'#f43f5e',backgroundColor:'rgba(244,63,94,0.1)',fill:true,tension:.4,pointRadius:2,pointHoverRadius:5,borderWidth:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc,usePointStyle:true,pointStyleWidth:8,font:{size:11}}}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:10},maxRotation:45}},y:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:1},beginAtZero:true}}}
+  });
+
+  // Top 10 Section
+  const secData=STATS.topSections;
+  chartInstances.section=new Chart(document.getElementById('chartSection'),{
+    type:'bar',
+    data:{labels:secData.map(s=>s.name),datasets:[{data:secData.map(s=>s.value),backgroundColor:'#06b6d4',borderRadius:4,barThickness:16}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:1}},y:{grid:{display:false},ticks:{color:tc,font:{size:11}}}}}
+  });
+
+  // Contract alerts list
+  const alertsHtml=STATS.contracts.contractAlerts.map(a=>{
+    const cls=a.urgency==='EXPIRED'?'alert-expired':a.urgency==='CRITICAL'?'alert-critical':a.urgency==='WARNING'?'alert-warning':'alert-info';
+    const bcls=a.urgency==='EXPIRED'?'expired':a.urgency==='CRITICAL'?'critical':a.urgency==='WARNING'?'warning':'info';
+    const dt=new Date(a.akhirKontrak).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+    return '<div class="alert-card '+cls+'"><div><div class="alert-name">'+a.nama+'</div><div class="alert-meta">'+a.departemen+' &middot; '+dt+'</div></div><span class="alert-badge '+bcls+'">'+a.urgency+'</span></div>';
+  }).join('');
+  document.getElementById('contractAlertsList').innerHTML=alertsHtml;
+
+  // Training table
+  const trHtml=STATS.training.map(t=>{
+    return '<tr><td>'+t.nama+'</td><td>'+t.nik+'</td><td>'+t.departemen+'</td><td>'+t.jabatan+'</td><td><span class="badge badge-violet">'+t.training+'</span></td></tr>';
+  }).join('');
+  document.getElementById('trainingTableBody').innerHTML=trHtml;
+
+  chartsInit.overview=true;
+}
+
+function initKontrakCharts(){
+  const tc=getTextColor(),gc=getGridColor();
+  // Contract alert table
+  const sortedAlerts=[...STATS.contracts.contractAlerts].sort((a,b)=>{
+    const order={EXPIRED:0,CRITICAL:1,WARNING:2,INFO:3};
+    return (order[a.urgency]||9)-(order[b.urgency]||9);
+  });
+  const catHtml=sortedAlerts.map(a=>{
+    const dt=a.akhirKontrak?new Date(a.akhirKontrak).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
+    const rowCls=a.urgency==='EXPIRED'?'row-red':a.urgency==='CRITICAL'?'row-orange':'';
+    const bcls=a.urgency==='EXPIRED'?'badge-red':a.urgency==='CRITICAL'?'badge-amber':a.urgency==='WARNING'?'badge-amber':'badge-cyan';
+    return '<tr class="'+rowCls+'"><td>'+a.nik+'</td><td>'+a.nama+'</td><td>'+a.departemen+'</td><td>'+a.jabatan+'</td><td><span class="badge '+(a.status==='PKWTT'?'badge-green':a.status.includes('Trainee')?'badge-violet':'badge-amber')+'">'+a.status+'</span></td><td>'+dt+'</td><td><span class="alert-badge '+(a.urgency==='EXPIRED'?'expired':a.urgency==='CRITICAL'?'critical':a.urgency==='WARNING'?'warning':'info')+'">'+a.urgency+'</span></td></tr>';
+  }).join('');
+  document.getElementById('contractAlertTableBody').innerHTML=catHtml;
+
+  // Contract timeline - grouped bar
+  const months=['Jul 2026','Agu 2026','Sep 2026','Okt 2026','Nov 2026','Des 2026'];
+  const now=new Date('2026-07-19');
+  const expCounts={expired:0,critical:0,warning:0,info:0,normal:0};
+  STATS.contracts.contractAlerts.forEach(a=>{
+    if(a.urgency==='EXPIRED') expCounts.expired++;
+    else if(a.urgency==='CRITICAL') expCounts.critical++;
+    else if(a.urgency==='WARNING') expCounts.warning++;
+    else if(a.urgency==='INFO') expCounts.info++;
+  });
+  // Simulate month distribution
+  const monthData = months.map((m,i)=>{
+    const mStart=new Date(2026,6+i,1);
+    const mEnd=new Date(2026,7+i,0);
+    let e=0,c=0,w=0,n=0;
+    STATS.contracts.contractAlerts.forEach(a=>{
+      const d=new Date(a.akhirKontrak);
+      if(d>=mStart && d<=mEnd){
+        if(a.urgency==='EXPIRED'||a.urgency==='CRITICAL') c++;
+        else w++;
+        n++;
+      }
+    });
+    return {expired:i===0?expCounts.expired:0,critical:c,warning:w};
+  });
+
+  chartInstances.contractTimeline=new Chart(document.getElementById('chartContractTimeline'),{
+    type:'bar',
+    data:{labels:months,datasets:[
+      {label:'Expired',data:monthData.map(m=>m.expired),backgroundColor:'#f43f5e',borderRadius:4},
+      {label:'Kritis (<30hr)',data:monthData.map(m=>m.critical),backgroundColor:'#f97316',borderRadius:4},
+      {label:'Peringatan (<60hr)',data:monthData.map(m=>m.warning),backgroundColor:'#f59e0b',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc,usePointStyle:true,pointStyleWidth:8,font:{size:11}}}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:1},beginAtZero:true}}}
+  });
+
+  chartsInit.kontrak=true;
+}
+
+function initDemoCharts(){
+  const tc=getTextColor(),gc=getGridColor();
+  // Gender
+  chartInstances.gender=new Chart(document.getElementById('chartGender'),{
+    type:'doughnut',
+    data:{labels:STATS.distribution.gender.map(g=>g.name),datasets:[{data:STATS.distribution.gender.map(g=>g.value),backgroundColor:['#06b6d4','#f43f5e'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{color:tc,padding:14,font:{size:12},usePointStyle:true}}}}
+  });
+  // Age
+  chartInstances.age=new Chart(document.getElementById('chartAge'),{
+    type:'bar',
+    data:{labels:STATS.distribution.age.map(a=>a.name),datasets:[{data:STATS.distribution.age.map(a=>a.value),backgroundColor:STATS.distribution.age.map((_,i)=>CHART_COLORS[i%CHART_COLORS.length]),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:2},beginAtZero:true}}}
+  });
+  // Religion
+  chartInstances.religion=new Chart(document.getElementById('chartReligion'),{
+    type:'doughnut',
+    data:{labels:STATS.distribution.religion.map(r=>r.name),datasets:[{data:STATS.distribution.religion.map(r=>r.value),backgroundColor:CHART_COLORS.slice(0,5),borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{color:tc,padding:14,font:{size:11},usePointStyle:true}}}}
+  });
+  // Blood type
+  chartInstances.blood=new Chart(document.getElementById('chartBlood'),{
+    type:'pie',
+    data:{labels:STATS.distribution.bloodType.map(b=>b.name),datasets:[{data:STATS.distribution.bloodType.map(b=>b.value),backgroundColor:['#f43f5e','#06b6d4','#8b5cf6','#f59e0b'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:tc,padding:14,font:{size:11},usePointStyle:true}}}}
+  });
+  // Tenure
+  chartInstances.tenure=new Chart(document.getElementById('chartTenure'),{
+    type:'bar',
+    data:{labels:STATS.distribution.tenure.map(t=>t.name),datasets:[{data:STATS.distribution.tenure.map(t=>t.value),backgroundColor:'#14b8a6',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:5},beginAtZero:true}}}
+  });
+  // Location
+  chartInstances.location=new Chart(document.getElementById('chartLocation'),{
+    type:'bar',
+    data:{labels:STATS.distribution.location.map(l=>l.name),datasets:[{data:STATS.distribution.location.map(l=>l.value),backgroundColor:STATS.distribution.location.map((_,i)=>CHART_COLORS[i%CHART_COLORS.length]),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:tc,font:{size:10}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:5},beginAtZero:true}}}
+  });
+}
+
+function initStrukturCharts(){
+  const tc=getTextColor(),gc=getGridColor();
+  // Dept headcount
+  const deptData=[...STATS.distribution.department].sort((a,b)=>b.value-a.value);
+  chartInstances.deptHead=new Chart(document.getElementById('chartDeptHeadcount'),{
+    type:'bar',
+    data:{labels:deptData.map(d=>d.name),datasets:[{data:deptData.map(d=>d.value),backgroundColor:deptData.map((_,i)=>CHART_COLORS[i%CHART_COLORS.length]),borderRadius:6,barThickness:28}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:2}},y:{grid:{display:false},ticks:{color:tc,font:{size:12,weight:'500'}}}}}
+  });
+  // Dept x Gender stacked
+  const dg=STATS.crossTab.deptGender;
+  chartInstances.deptGender=new Chart(document.getElementById('chartDeptGender'),{
+    type:'bar',
+    data:{labels:dg.map(d=>d.dept),datasets:[
+      {label:'Laki-laki',data:dg.map(d=>d.L),backgroundColor:'#06b6d4',borderRadius:4},
+      {label:'Perempuan',data:dg.map(d=>d.P),backgroundColor:'#f43f5e',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc,usePointStyle:true,pointStyleWidth:8,font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:tc,font:{size:10},maxRotation:45}},y:{stacked:true,grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:2},beginAtZero:true}}}
+  });
+  // Level
+  const lvlData=[...STATS.distribution.level].sort((a,b)=>b.value-a.value);
+  chartInstances.level=new Chart(document.getElementById('chartLevel'),{
+    type:'bar',
+    data:{labels:lvlData.map(l=>l.name),datasets:[{data:lvlData.map(l=>l.value),backgroundColor:lvlData.map((_,i)=>CHART_COLORS[i%CHART_COLORS.length]),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:tc,font:{size:10},maxRotation:45}},y:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:2},beginAtZero:true}}}
+  });
+  // Grade
+  chartInstances.grade=new Chart(document.getElementById('chartGrade'),{
+    type:'bar',
+    data:{labels:STATS.distribution.grade.map(g=>g.name),datasets:[{data:STATS.distribution.grade.map(g=>g.value),backgroundColor:'#8b5cf6',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:11}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:2},beginAtZero:true}}}
+  });
+}
+
+function initPendidikanCharts(){
+  const tc=getTextColor(),gc=getGridColor();
+  const eduColors=['#10b981','#06b6d4','#f59e0b','#8b5cf6','#f97316','#f43f5e'];
+  const eduData=STATS.distribution.education;
+
+  // KPI cards
+  document.getElementById('eduKpiCards').innerHTML=eduData.map((e,i)=>'<div class="edu-kpi"><div class="edu-dot" style="background:'+eduColors[i%eduColors.length]+'"></div><div><div class="edu-val">'+e.value+'</div><div class="edu-label">'+e.name+'</div></div></div>').join('');
+
+  // Doughnut
+  chartInstances.eduDoughnut=new Chart(document.getElementById('chartEduDoughnut'),{
+    type:'doughnut',
+    data:{labels:eduData.map(e=>e.name),datasets:[{data:eduData.map(e=>e.value),backgroundColor:eduColors,borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{color:tc,padding:14,font:{size:11},usePointStyle:true}}}}
+  });
+
+  // Edu per dept - build from employee data
+  const depts=[...new Set(EMPLOYEES.map(e=>e.departemen))].sort();
+  const eduLevels=['S2','S1','D3','D2','D1','SMA/SMK'];
+  const eduSets=eduLevels.map((lvl,i)=>({
+    label:lvl,
+    data:depts.map(d=>EMPLOYEES.filter(e=>e.departemen===d && e.pendidikan===lvl).length),
+    backgroundColor:eduColors[i],
+    borderRadius:4
+  }));
+  chartInstances.eduDept=new Chart(document.getElementById('chartEduDept'),{
+    type:'bar',
+    data:{labels:depts,datasets:eduSets},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc,usePointStyle:true,pointStyleWidth:8,font:{size:10}}}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:tc,font:{size:10},maxRotation:45}},y:{stacked:true,grid:{color:gc},ticks:{color:tc,font:{size:11},stepSize:2},beginAtZero:true}}}
+  });
+}
+
+// ========== EMPLOYEE TABLE ==========
+let empPage=1; const empPerPage=20; let sortAsc=true;
+let filteredEmployees=[...EMPLOYEES];
+
+function populateFilterDropdowns(){
+  const depts=[...new Set(EMPLOYEES.map(e=>e.departemen).filter(Boolean))].sort();
+  const edus=[...new Set(EMPLOYEES.map(e=>e.pendidikan).filter(Boolean))].sort();
+  const ds=document.getElementById('filterDept'); ds.length=1;
+  depts.forEach(d=>{const o=document.createElement('option');o.textContent=d;o.value=d;ds.appendChild(o);});
+  const es=document.getElementById('filterEdu'); es.length=1;
+  edus.forEach(e=>{const o=document.createElement('option');o.textContent=e;o.value=e;es.appendChild(o);});
+}
+
+function filterEmployees(){
+  const search=document.getElementById('empSearch').value.toLowerCase();
+  const status=document.getElementById('filterStatus').value;
+  const dept=document.getElementById('filterDept').value;
+  const gender=document.getElementById('filterGender').value;
+  const edu=document.getElementById('filterEdu').value;
+  const sortKey=document.getElementById('sortBy').value;
+
+  filteredEmployees=EMPLOYEES.filter(e=>{
+    if(search && !e.nama.toLowerCase().includes(search) && !e.nik.toLowerCase().includes(search)) return false;
+    if(status && e.status!==status) return false;
+    if(dept && e.departemen!==dept) return false;
+    if(gender && e.jenisKelamin!==gender) return false;
+    if(edu && e.pendidikan!==edu) return false;
+    return true;
+  });
+
+  filteredEmployees.sort((a,b)=>{
+    let va,vb;
+    if(sortKey==='nama'){va=a.nama;vb=b.nama;}
+    else if(sortKey==='nik'){va=a.nik;vb=b.nik;}
+    else if(sortKey==='tmk'){va=a.tmk||'';vb=b.tmk||'';}
+    else{va=a.departemen;vb=b.departemen;}
+    if(va<vb) return sortAsc?-1:1;
+    if(va>vb) return sortAsc?1:-1;
+    return 0;
+  });
+
+  empPage=1;
+  renderEmpTable();
+}
+
+function toggleSortOrder(){
+  sortAsc=!sortAsc;
+  document.getElementById('sortOrderBtn').textContent=sortAsc?'A→Z':'Z→A';
+  filterEmployees();
+}
+
+function renderEmpTable(){
+  const total=filteredEmployees.length;
+  const totalPages=Math.max(1,Math.ceil(total/empPerPage));
+  if(empPage>totalPages) empPage=totalPages;
+  const start=(empPage-1)*empPerPage;
+  const pageData=filteredEmployees.slice(start,start+empPerPage);
+
+  const statusBadge=s=>s==='PKWTT'?'badge-green':s.includes('Trainee')?'badge-violet':s==='Keluar'?'badge-red':'badge-amber';
+  const contractBadge=e=>{
+    if(e.status==='PKWTT'||e.status==='Keluar') return '<span style="color:var(--text-muted)">—</span>';
+    const days=parseInt(e.sisaKontrak)||0;
+    if(days<=0) return '<span class="badge badge-red">'+(e.sisaKontrak||'Expired')+'</span>';
+    if(days<=30) return '<span class="badge badge-red">'+days+' hari</span>';
+    if(days<=60) return '<span class="badge badge-amber">'+days+' hari</span>';
+    if(days<=90) return '<span class="badge badge-cyan">'+days+' hari</span>';
+    return '<span class="badge badge-green">'+days+' hari</span>';
+  };
+
+  const html=pageData.map((e,i)=>{
+    const dt=e.tanggalLahir?new Date(e.tanggalLahir):null;
+    const umur=dt?((new Date('2026-07-19')-dt)/(365.25*24*3600000)).toFixed(0):e.umur||'—';
+    return '<tr onclick="showEmpDetail('+start+i+')"><td>'+(start+i+1)+'</td><td>'+e.nik+'</td><td style="font-weight:600">'+e.nama+'</td><td>'+e.jabatan+'</td><td>'+e.departemen+'</td><td>'+e.section+'</td><td><span class="badge '+statusBadge(e.status)+'">'+e.status+'</span></td><td>'+(e.masaKerja||'—')+'</td><td>'+umur+'</td><td>'+contractBadge(e)+'</td></tr>';
+  }).join('');
+  document.getElementById('empTableBody').innerHTML=html;
+
+  document.getElementById('empCount').textContent='Menampilkan '+(total?start+1:0)+'-'+Math.min(start+empPerPage,total)+' dari '+total+' karyawan';
+  document.getElementById('empPagination').innerHTML='<span>Halaman '+empPage+' dari '+totalPages+'</span><div><button onclick="goPage(-1)" '+(empPage<=1?'disabled':'')+'>Sebelumnya</button><button onclick="goPage(1)" '+(empPage>=totalPages?'disabled':'')+'>Berikutnya</button></div>';
+}
+
+function goPage(d){ empPage+=d; renderEmpTable(); }
+
+// ========== EMPLOYEE MODAL ==========
+function showEmpDetail(idx){
+  const e=filteredEmployees[idx]; if(!e) return;
+  document.getElementById('modalName').textContent=e.nama;
+  document.getElementById('modalNik').textContent=e.nik;
+  const sBadge=e.status==='PKWTT'?'badge-green':e.status.includes('Trainee')?'badge-violet':e.status==='Keluar'?'badge-red':'badge-amber';
+  document.getElementById('modalStatusBadge').innerHTML='<span class="badge '+sBadge+'">'+e.status+'</span>';
+
+  const dt=e.tanggalLahir?new Date(e.tanggalLahir):null;
+  const umur=dt?((new Date('2026-07-19')-dt)/(365.25*24*3600000)).toFixed(0):e.umur||'—';
+  const tglLahir=dt?dt.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—';
+  const tglTmk=e.tmk?new Date(e.tmk).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—';
+  const tglAwal=e.awalKontrak?new Date(e.awalKontrak).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—';
+  const tglAkhir=e.akhirKontrak?new Date(e.akhirKontrak).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—';
+
+  document.getElementById('modalBody').innerHTML=`<div class="modal-section"><div class="modal-section-title">Data Pribadi</div><div class="modal-grid"><div><div class="modal-field-label">Jenis Kelamin</div><div class="modal-field-value">${e.jenisKelamin==='L'?'Laki-laki':'Perempuan'}</div></div><div><div class="modal-field-label">Tempat / Tgl Lahir</div><div class="modal-field-value">${e.tempatLahir}, ${tglLahir}</div></div><div><div class="modal-field-label">Umur</div><div class="modal-field-value">${umur} tahun</div></div><div><div class="modal-field-label">Agama</div><div class="modal-field-value">${e.agama}</div></div><div><div class="modal-field-label">Gol. Darah</div><div class="modal-field-value">${e.golDarah}</div></div></div></div><div class="modal-section"><div class="modal-section-title">Kepegawaian</div><div class="modal-grid"><div><div class="modal-field-label">Jabatan</div><div class="modal-field-value">${e.jabatan}</div></div><div><div class="modal-field-label">Departemen</div><div class="modal-field-value">${e.departemen}</div></div><div><div class="modal-field-label">Section</div><div class="modal-field-value">${e.section}</div></div><div><div class="modal-field-label">Grade</div><div class="modal-field-value">${e.grade}</div></div><div><div class="modal-field-label">Level</div><div class="modal-field-value">${e.level}</div></div><div><div class="modal-field-label">TMK</div><div class="modal-field-value">${tglTmk}</div></div><div><div class="modal-field-label">Masa Kerja</div><div class="modal-field-value">${e.masaKerja||'—'}</div></div></div></div><div class="modal-section"><div class="modal-section-title">Kontrak</div><div class="modal-grid"><div><div class="modal-field-label">No. Kontrak</div><div class="modal-field-value">${e.noKontrak||'—'}</div></div><div><div class="modal-field-label">Awal Kontrak</div><div class="modal-field-value">${tglAwal}</div></div><div><div class="modal-field-label">Akhir Kontrak</div><div class="modal-field-value">${tglAkhir}</div></div><div><div class="modal-field-label">Sisa Hari</div><div class="modal-field-value">${e.sisaKontrak||'—'}</div></div></div></div><div class="modal-section"><div class="modal-section-title">Kontak</div><div class="modal-grid"><div><div class="modal-field-label">No. HP</div><div class="modal-field-value">${e.noHp}</div></div><div><div class="modal-field-label">Email</div><div class="modal-field-value">${e.email}</div></div><div><div class="modal-field-label">VCN</div><div class="modal-field-value">${e.vcn}</div></div></div></div><div class="modal-section"><div class="modal-section-title">Pendidikan</div><div class="modal-grid"><div><div class="modal-field-label">Tingkat</div><div class="modal-field-value">${e.pendidikan}</div></div></div></div>`;
+
+  document.getElementById('empModal').classList.add('open');
+}
+
+function closeModal(){ document.getElementById('empModal').classList.remove('open'); }
+document.getElementById('empModal').addEventListener('click',function(ev){ if(ev.target===this) closeModal(); });
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') closeModal(); });
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded',function(){
+  syncSrcToggle();
+  moveTabIndicator();
+  loadData();
+});
+window.addEventListener('load', moveTabIndicator);
+window.addEventListener('resize', function(){ moveTabIndicator(); syncSrcToggle(); });
+</script>
+</body>
+</html>
