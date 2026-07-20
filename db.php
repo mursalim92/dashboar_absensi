@@ -94,7 +94,7 @@ function db_master(): PDO
             $cfg['charset']
         );
         try {
-            $pdoMaster = new PDO($dsn, 'u140685763_master', 'Aim04061992', $opts);
+            $pdoMaster = new PDO($dsn, 'u140685763_master', '', $opts);
             $pdoMaster->exec("SET time_zone = '+08:00'");
             return $pdoMaster;
         } catch (PDOException $e) {
