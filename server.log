@@ -1,0 +1,67 @@
+[Mon Jun 15 18:13:02 2026] PHP 8.0.30 Development Server (http://127.0.0.1:8765) started
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52986 Accepted
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52986 [200]: GET /api.php?action=meta
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52986 Closing
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52988 Accepted
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52988 [200]: GET /api.php?action=kpi
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52988 Closing
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52990 Accepted
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52990 [200]: GET /api.php?action=by_kategori
+[Mon Jun 15 18:13:04 2026] 127.0.0.1:52990 Closing
+[Mon Jun 15 18:13:13 2026] 127.0.0.1:52992 Accepted
+[Mon Jun 15 18:13:13 2026] 127.0.0.1:52992 [200]: GET /api.php?action=by_shift
+[Mon Jun 15 18:13:13 2026] 127.0.0.1:52992 Closing
+[Mon Jun 15 18:13:13 2026] 127.0.0.1:52994 Accepted
+[Mon Jun 15 18:13:13 2026] 127.0.0.1:52994 [200]: GET /api.php?action=by_keterlambatan
+[Mon Jun 15 18:13:13 2026] 127.0.0.1:52994 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:52996 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:52996 [200]: GET /api.php?action=attendance_by_dept
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:52996 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:52998 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:52998 [200]: GET /api.php?action=kategori_by_dept
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:52998 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53000 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53000 [500]: GET /api.php?action=absenteeism_by_dept
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53000 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53002 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53002 [200]: GET /api.php?action=by_lokasi
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53002 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53004 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53004 [200]: GET /api.php?action=top_jabatan
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53004 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53006 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53006 [200]: GET /api.php?action=lembur_by_dept
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53006 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53008 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53008 [200]: GET /api.php?action=top_lembur
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53008 Closing
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53010 Accepted
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53010 [200]: GET /api.php?action=jamkerja_hist
+[Mon Jun 15 18:13:14 2026] 127.0.0.1:53010 Closing
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53012 Accepted
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53012 [200]: GET /api.php?action=trend_kehadiran
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53012 Closing
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53014 Accepted
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53014 [200]: GET /api.php?action=trend_absen
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53014 Closing
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53016 Accepted
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53016 [200]: GET /api.php?action=by_hari
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53016 Closing
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53018 Accepted
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53018 [200]: GET /api.php?action=import_log
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53018 Closing
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53020 Accepted
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53020 [200]: GET /api.php?action=detail
+[Mon Jun 15 18:13:15 2026] 127.0.0.1:53020 Closing
+[Mon Jun 15 18:13:31 2026] 127.0.0.1:53023 Accepted
+[Mon Jun 15 18:13:31 2026] 127.0.0.1:53023 [200]: GET /api.php?action=absenteeism_by_dept
+[Mon Jun 15 18:13:31 2026] 127.0.0.1:53023 Closing
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53029 Accepted
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53029 [200]: GET /index.php
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53029 Closing
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53030 Accepted
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53030 [200]: GET /assets/style.css
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53030 Closing
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53031 Accepted
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53031 [200]: GET /assets/dashboard.js
+[Mon Jun 15 18:13:41 2026] 127.0.0.1:53031 Closing
